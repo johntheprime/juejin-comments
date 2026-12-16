@@ -55,6 +55,27 @@ Filenames follow `<article title>_<article id>_<YYMMDD>_评论.{csv,html}` and a
 
 The Python script can be run directly as `python3 fetch_juejin_comments.py <article_id>` and writes files into a local output directory; it is kept as a reference for the HTML layout and date handling.
 
+## Releases
+
+Pushing a tag that matches the version in `manifest.json` (for example `v2.2` for version `2.2`) triggers the **Release extension** GitHub Action. It builds the extension and publishes a GitHub Release with two assets:
+
+- `juejin-comments-<version>.zip` — unzip it and use **Load unpacked** in `chrome://extensions`.
+- `juejin-comments-<version>.crx` — a signed CRX3 package.
+
+The workflow can also be run manually from the Actions tab with an optional tag name; if a release for that tag already exists, its assets are replaced.
+
+### Stable CRX extension ID
+
+A CRX's extension ID is derived from the private key used to sign it. To keep the same ID across releases:
+
+1. Generate a key once: `openssl genrsa -out juejin-comments.pem 2048`.
+2. Create a repository secret named `CRX_PRIVATE_KEY` (**Settings → Secrets and variables → Actions**) containing the full contents of that PEM file.
+3. Store the PEM somewhere safe and never commit it.
+
+Without the secret the workflow still succeeds, but generates a throwaway key on each run, so the CRX extension ID changes every time.
+
+> Current Chrome/Edge builds block drag-and-drop installation of CRX files that were not signed by the Chrome Web Store (`CRX_REQUIRED_PROOF_MISSING`). The `.crx` is still useful for Chromium and enterprise-policy deployment; for everyday local use, download the ZIP and choose **Load unpacked**.
+
 ## Notes
 
 - Crawling uses `https://juejin.cn/interact_api/v1/comment/list` and `/reply/list` with the current page's cookies. Respect the platform's rate limits and terms of service.
