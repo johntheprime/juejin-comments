@@ -76,6 +76,10 @@ Without the secret the workflow still succeeds, but generates a throwaway key on
 
 > Current Chrome/Edge builds block drag-and-drop installation of CRX files that were not signed by the Chrome Web Store (`CRX_REQUIRED_PROOF_MISSING`). The `.crx` is still useful for Chromium and enterprise-policy deployment; for everyday local use, download the ZIP and choose **Load unpacked**.
 
+## Chrome Web Store
+
+Submission materials and the step-by-step checklist are in [`store/README.md`](store/README.md). The drafted listing text is in [`store/LISTING.md`](store/LISTING.md) and the privacy policy in [`docs/privacy-policy.md`](docs/privacy-policy.md). A **Publish to Chrome Web Store** workflow uploads the release ZIP via the CWS API once the OAuth secrets are configured; publishing requires your own registered developer account.
+
 ## Notes
 
 - Crawling uses `https://juejin.cn/interact_api/v1/comment/list` and `/reply/list` with the current page's cookies. Respect the platform's rate limits and terms of service.

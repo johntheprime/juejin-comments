@@ -1,0 +1,56 @@
+name: Publish to Chrome Web Store
+
+# Manual only. Uses the ZIP already attached to a GitHub Release, so the
+# published package is byte-identical to the one users can download here.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag whose ZIP should be uploaded (e.g. v2.2)'
+        required: true
+        type: string
+      publish_target:
+        description: 'Publish target (trustedTesters is safest for a first submission)'
+        required: false
+        type: choice
+        options:
+          - trustedTesters
+          - default
+          - none
+        default: trustedTesters
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download release ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.zip' \
+            --dir dist \
+            --clobber
+          test -n "$(find dist -name '*.zip' -print -quit)"
+
+      - name: Upload and optionally publish
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_ITEM_ID: ${{ secrets.CWS_ITEM_ID }}
+          CWS_PUBLISH_TARGET: ${{ inputs.publish_target }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/cws_upload.py \
+            --zip "$(find dist -name '*.zip' -print -quit)"
